@@ -1,60 +1,94 @@
-# NAS VocalChanger V02
+# NAS VocalChanger V03
 
-أداة Windows خفيفة لتنظيم ملفات Singing Voice Conversion وتجهيزها للعمل مع Seed-VC.
+أداة Windows لتنظيم مشاريع Singing Voice Conversion وتشغيل HQ-SVC محلياً عبر WSL من دون كتابة أوامر بعد الإعداد الأول.
 
-## الوظيفة
+## الوظائف
 
-- تحديد ملف الغناء الأصلي `Source Vocal`.
-- تحديد ملف الصوت المرجعي `Reference Voice`.
-- تسمية الملفات بحسب المشروع والقسم والطبقة ورقم التسجيل والصوت المستهدف.
-- نسخ الملفات إلى بنية مشروع ثابتة.
-- حفظ سجل كل عمليات المشروع داخل `Config/project.json` من دون استبدال العمليات السابقة.
-- حفظ Workspace المستخدم تلقائياً.
-
-## المسار الافتراضي
+- اختيار `Source Vocal` و`Reference Voice`.
+- تسمية الملفات حسب المشروع والقسم والطبقة ورقم التسجيل والصوت المستهدف.
+- إنشاء بنية مشروع ثابتة وحفظ سجل العمليات في `Config/project.json`.
+- تشغيل HQ-SVC وإيقافه من واجهة سطح المكتب.
+- فتح واجهة HQ-SVC على رابط ثابت:
 
 ```text
-Documents/NAS VocalChanger/Projects
+http://127.0.0.1:7861
 ```
 
-يمكن تغييره من الواجهة، ويتم حفظ الاختيار في:
+- فحص حالة WSL وHQ-SVC وNVIDIA GPU.
+- فتح Workspace وملف Log مباشرة.
+
+## الاستخدام لأول مرة
+
+1. افتح تبويب `HQ-SVC Engine`.
+2. اضغط `Install / Repair HQ-SVC`.
+3. إن لم يكن WSL Ubuntu مثبتاً، ستفتح الأداة PowerShell كمسؤول لتشغيل:
 
 ```text
-%APPDATA%/NAS VocalChanger/settings.json
+wsl --install -d Ubuntu
 ```
 
-## البنية الناتجة
+4. بعد تثبيت Ubuntu وإعادة التشغيل عند الحاجة، اضغط زر التثبيت مرة أخرى.
+5. أكمل العملية داخل نافذة Terminal الظاهرة. قد يطلب Ubuntu كلمة مرور المستخدم عند تثبيت الحزم.
+6. بعد ظهور `HQ-SVC setup completed`، أغلق Terminal.
+
+## التشغيل اليومي
 
 ```text
-Projects/PROJECT_NAME/
-├── Input/
-├── Reference/
-├── Output/
-├── Approved/
-├── Rejected/
-├── Logs/
-├── Config/project.json
-└── README.txt
+Start and Open
 ```
 
-## التسمية
+يقوم التطبيق بـ:
 
 ```text
-SRC_CHOIR_TENOR_T01.wav
-REF_VOICE_B.wav
-SVC_CHOIR_TENOR_T01_VOICE_B.wav
+تشغيل WSL
+→ تشغيل HQ-SVC
+→ انتظار تحميل النماذج
+→ فحص الرابط
+→ فتح المتصفح تلقائياً
 ```
 
-عند وجود ملف بالاسم نفسه يضاف رقم مراجعة تلقائياً مثل `_V02`.
+للإيقاف استخدم:
 
-## الاستخدام
+```text
+Stop Engine
+```
 
-1. اكتب اسم المشروع؛ الأسماء العربية مدعومة.
-2. اختر Source Vocal وReference Voice مختلفين.
-3. حدد Section وRole وTake وTarget Voice.
-4. اضغط `Create project and copy files`.
-5. استخدم ملفات `Input` و`Reference` داخل Seed-VC.
-6. احفظ الناتج في `Output` ثم انقل المقبول إلى `Approved`.
+## البيئة
+
+يُثبت HQ-SVC داخل Ubuntu في:
+
+```text
+~/HQ-SVC
+```
+
+ويستخدم البيئة الرسمية المنشورة من المشروع. تبقى بيئة HQ-SVC منفصلة عن Seed-VC ولا تعدّلها.
+
+## Workspace الصوتي
+
+```text
+H:\AI-Audio\HQ-SVC\Workspace
+├── Input
+├── Reference
+├── Output
+├── Approved
+├── Rejected
+└── Logs
+```
+
+يتم إنشاء المجلدات عند الضغط على `Open HQ-SVC Workspace`.
+
+## بنية مشاريع VocalChanger
+
+```text
+Documents/NAS VocalChanger/Projects/PROJECT_NAME
+├── Input
+├── Reference
+├── Output
+├── Approved
+├── Rejected
+├── Logs
+└── Config/project.json
+```
 
 ## مواصفات الملفات المفضلة
 
@@ -66,22 +100,29 @@ Dry
 بدون Reverb أو Delay أو Limiter
 ```
 
-الأداة تقبل أيضاً FLAC وMP3 وM4A وAIFF وAIF، لكنها لا تقوم بتحويل الصيغة أو Sample Rate في V02.
+## متطلبات HQ-SVC
 
-## البناء
+- Windows 10 أو Windows 11.
+- WSL 2 مع Ubuntu.
+- NVIDIA GPU متاح داخل WSL.
+- اتصال بالإنترنت أثناء التثبيت الأول.
+- مساحة تخزين كافية للبيئة والنماذج.
 
-كل إصدار جديد يحمل رقماً مستقلاً:
+## نظام الإصدارات
+
+كل تطوير يصدر برقم مستقل ولا يستبدل النسخة السابقة:
 
 ```text
-V01 → V02 → V03
+V01 → V02 → V03 → V04
 ```
 
-GitHub Actions يبني ملف Windows تنفيذي باسم:
+GitHub Actions يبني:
 
 ```text
-NAS VocalChanger V02.exe
+NAS VocalChanger V03.exe
+SHA256SUMS-V03.txt
 ```
 
-## الخصوصية والاستخدام
+## الاستخدام المسؤول
 
-استخدم فقط أصواتاً تملكها أو لديك موافقة واضحة على استخدامها كأصوات مرجعية.
+استخدم فقط تسجيلات وأصواتاً تملكها أو لديك موافقة واضحة على استخدامها في التحويل أو التدريب.
