@@ -1,24 +1,33 @@
-# NAS VocalChanger V04
+# NAS VocalChanger V05
 
-WSL distribution detection and HQ-SVC setup repair release.
+Seed-VC desktop integration, application branding, and automatic update release.
 
-## Fixed
-- Detects the actual installed Ubuntu distribution name instead of requiring the exact name `Ubuntu`.
-- Supports common WSL names such as `Ubuntu-24.04`, `Ubuntu-22.04`, and other Ubuntu-prefixed distributions.
-- Cleans hidden null characters returned by some Windows/WSL command combinations.
-- Prevents the application from incorrectly reporting `WSL Ubuntu is not available` when Ubuntu is already installed.
-- Prevents unnecessary repeated `wsl --install` attempts that produce `ERROR_ALREADY_EXISTS`.
+## Seed-VC Engine
+- Added a dedicated `Seed-VC Engine` tab.
+- Detects the existing installation at `H:\AI-Audio\SeedVC`.
+- Starts Seed-VC with its own Python environment and `--fp16 True`.
+- Opens the local interface automatically at `http://127.0.0.1:7860`.
+- Added start, stop, refresh, open-interface, open-folder, and log controls.
+- Does not reinstall or modify the existing Seed-VC environment.
+- Writes Seed-VC startup output to `%APPDATA%\NAS VocalChanger\seedvc.log`.
 
-## Validation
-- The release build applies the V04 source patch before compilation.
-- Python syntax validation runs before PyInstaller.
-- The detected distribution name is reused for setup, start, stop, status checks, and NVIDIA diagnostics.
+## Automatic Updates
+- Added an in-app update checker connected to GitHub Releases.
+- Checks for newer sequential versions such as V06 and V07.
+- Downloads the new EXE automatically after user approval.
+- Downloads and verifies the matching `SHA256SUMS` asset before installation.
+- Replaces the current EXE after the application closes and restarts the updated version.
+- Removes the need to manually visit Releases and download every new version.
 
-## Existing HQ-SVC features
-- One-click HQ-SVC installation and repair inside WSL.
-- Start, stop, status detection, browser opening, and GPU diagnostics.
-- Local interface at `http://127.0.0.1:7861`.
-- HQ-SVC remains isolated from Seed-VC.
+## Application Icon
+- Uses the repository asset `VocalChanger.ico` as the Windows EXE icon.
+- Embeds the icon in the PyInstaller package.
+- Applies the same icon to the application window and Windows taskbar entry.
 
-## Version policy
-Every development release uses a new sequential number: V01, V02, V03, V04, and so on. Existing release files are not overwritten.
+## Existing Engines
+- Seed-VC local interface: `http://127.0.0.1:7860`.
+- HQ-SVC local interface: `http://127.0.0.1:7861`.
+- HQ-SVC remains isolated inside WSL Ubuntu.
+
+## Version Policy
+Every development release uses a new sequential number: V01, V02, V03, V04, V05, and so on. Existing release assets are not overwritten.
