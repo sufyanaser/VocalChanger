@@ -52,6 +52,7 @@ jobs:
           }
           if ($version -eq 'V05') {
             python tools/apply_v05_patch.py
+            python tools/fix_v05_generated_source.py
           }
           python -m py_compile app.py updater.py
 
