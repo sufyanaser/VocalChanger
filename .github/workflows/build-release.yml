@@ -9,6 +9,7 @@ on:
       - VERSION
       - RELEASE_NOTES.md
       - build_windows.ps1
+      - tools/**
       - .github/workflows/build-release.yml
   workflow_dispatch:
 
@@ -39,6 +40,15 @@ jobs:
             throw "Invalid VERSION value: $version"
           }
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Apply release source patch
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          if ($version -eq 'V04') {
+            python tools/apply_v04_patch.py
+          }
+          python -m py_compile app.py
 
       - name: Install build tools
         shell: pwsh
