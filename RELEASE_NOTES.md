@@ -1,30 +1,24 @@
-# NAS VocalChanger V03
+# NAS VocalChanger V04
 
-HQ-SVC desktop integration release.
+WSL distribution detection and HQ-SVC setup repair release.
 
-## New
-- Added a dedicated `HQ-SVC Engine` tab.
-- Added first-time HQ-SVC setup through WSL Ubuntu.
-- Uses the official HQ-SVC repository and published environment archive.
-- Added one-click `Start and Open`, `Open Interface`, and `Stop Engine` controls.
-- Added automatic server readiness detection at `http://127.0.0.1:7861`.
-- Added WSL, installation, and online/offline status reporting.
-- Added WSL and NVIDIA GPU diagnostics.
-- Added an HQ-SVC workspace shortcut for Input, Reference, Output, Approved, Rejected, and Logs.
-- Project manifests now identify HQ-SVC as the selected engine.
+## Fixed
+- Detects the actual installed Ubuntu distribution name instead of requiring the exact name `Ubuntu`.
+- Supports common WSL names such as `Ubuntu-24.04`, `Ubuntu-22.04`, and other Ubuntu-prefixed distributions.
+- Cleans hidden null characters returned by some Windows/WSL command combinations.
+- Prevents the application from incorrectly reporting `WSL Ubuntu is not available` when Ubuntu is already installed.
+- Prevents unnecessary repeated `wsl --install` attempts that produce `ERROR_ALREADY_EXISTS`.
 
-## Reliability
-- HQ-SVC runs in an isolated WSL environment and does not modify Seed-VC.
-- The application waits for the local server before opening the browser.
-- Startup output is written inside WSL to `~/HQ-SVC/hqsvc.log`.
-- The official segmentation-fault workaround (`unset LD_LIBRARY_PATH`) is included in the generated launcher.
-- First-time installation runs in a visible terminal so Ubuntu password prompts and download progress remain visible.
+## Validation
+- The release build applies the V04 source patch before compilation.
+- Python syntax validation runs before PyInstaller.
+- The detected distribution name is reused for setup, start, stop, status checks, and NVIDIA diagnostics.
 
-## Requirements
-- Windows 10 or Windows 11 with WSL 2.
-- Ubuntu distribution named `Ubuntu`.
-- NVIDIA GPU available inside WSL.
-- Internet connection for the first installation.
+## Existing HQ-SVC features
+- One-click HQ-SVC installation and repair inside WSL.
+- Start, stop, status detection, browser opening, and GPU diagnostics.
+- Local interface at `http://127.0.0.1:7861`.
+- HQ-SVC remains isolated from Seed-VC.
 
 ## Version policy
-Every development release uses a new sequential number: V01, V02, V03, and so on. Existing release files are not overwritten.
+Every development release uses a new sequential number: V01, V02, V03, V04, and so on. Existing release files are not overwritten.
