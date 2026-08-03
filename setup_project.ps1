@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $workspace = 'H:\AI-Audio\VocalChanger\Projects'
 $seedVcRoot = 'H:\AI-Audio\SeedVC'
-$launcher = Join-Path $repoRoot 'run_vocal_changer.bat'
+$launcher = Join-Path $repoRoot 'run_vocal_changer.cmd'
 $report = Join-Path $env:TEMP 'NAS_VOCALCHANGER_SETUP.txt'
 
 Remove-Item $report -Force -ErrorAction SilentlyContinue
@@ -38,9 +38,14 @@ try {
         New-Item -ItemType Directory -Force -Path (Join-Path $templateRoot $folder) | Out-Null
     }
 
-    if (-not (Test-Path $launcher)) {
-        throw "Launcher is missing: $launcher"
-    }
+    $launcherContent = @'
+@echo off
+setlocal
+cd /d "%~dp0"
+py -3.10 app.py
+if errorlevel 1 pause
+'@
+    Set-Content -LiteralPath $launcher -Value $launcherContent -Encoding ASCII
 
     $desktop = [Environment]::GetFolderPath('Desktop')
     $shortcutPath = Join-Path $desktop 'NAS VocalChanger.lnk'
