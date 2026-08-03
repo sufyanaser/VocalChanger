@@ -1,14 +1,27 @@
-# NAS VocalChanger
+# NAS VocalChanger V02
 
-واجهة Windows بسيطة لتنظيم ملفات Singing Voice Conversion وتجهيزها للعمل مع Seed-VC.
+أداة Windows خفيفة لتنظيم ملفات Singing Voice Conversion وتجهيزها للعمل مع Seed-VC.
 
 ## الوظيفة
 
-- تحديد ملف الغناء الأصلي Source Vocal.
-- تحديد ملف الصوت المرجعي Reference Voice.
-- تسمية الملفات بحسب المشروع، القسم، الطبقة، رقم التسجيل والصوت المستهدف.
-- نسخ الملفات تلقائياً إلى مجلد مشروع منظم.
-- إنشاء `project.json` يحتوي إعدادات المشروع واسم ملف الإخراج المقترح.
+- تحديد ملف الغناء الأصلي `Source Vocal`.
+- تحديد ملف الصوت المرجعي `Reference Voice`.
+- تسمية الملفات بحسب المشروع والقسم والطبقة ورقم التسجيل والصوت المستهدف.
+- نسخ الملفات إلى بنية مشروع ثابتة.
+- حفظ سجل كل عمليات المشروع داخل `Config/project.json` من دون استبدال العمليات السابقة.
+- حفظ Workspace المستخدم تلقائياً.
+
+## المسار الافتراضي
+
+```text
+Documents/NAS VocalChanger/Projects
+```
+
+يمكن تغييره من الواجهة، ويتم حفظ الاختيار في:
+
+```text
+%APPDATA%/NAS VocalChanger/settings.json
+```
 
 ## البنية الناتجة
 
@@ -26,58 +39,49 @@ Projects/PROJECT_NAME/
 
 ## التسمية
 
-مثال:
-
 ```text
 SRC_CHOIR_TENOR_T01.wav
 REF_VOICE_B.wav
-SVC_SRC_CHOIR_TENOR_T01_VOICE_B.wav
+SVC_CHOIR_TENOR_T01_VOICE_B.wav
 ```
 
-عند وجود ملف بالاسم نفسه، يضاف رقم إصدار تلقائياً مثل `V02`.
+عند وجود ملف بالاسم نفسه يضاف رقم مراجعة تلقائياً مثل `_V02`.
 
-## المتطلبات
+## الاستخدام
 
-- Windows 10 أو Windows 11.
-- Python 3.10 x64.
-- Python Launcher `py`.
-- لا توجد مكتبات Python خارجية؛ الواجهة مبنية بـTkinter.
+1. اكتب اسم المشروع؛ الأسماء العربية مدعومة.
+2. اختر Source Vocal وReference Voice مختلفين.
+3. حدد Section وRole وTake وTarget Voice.
+4. اضغط `Create project and copy files`.
+5. استخدم ملفات `Input` و`Reference` داخل Seed-VC.
+6. احفظ الناتج في `Output` ثم انقل المقبول إلى `Approved`.
 
-## التثبيت
+## مواصفات الملفات المفضلة
 
-افتح PowerShell داخل مجلد المستودع وشغّل:
-
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\setup_project.ps1
+```text
+Mono WAV
+44.1 kHz
+24-bit
+Dry
+بدون Reverb أو Delay أو Limiter
 ```
 
-السكربت ينشئ:
+الأداة تقبل أيضاً FLAC وMP3 وM4A وAIFF وAIF، لكنها لا تقوم بتحويل الصيغة أو Sample Rate في V02.
 
-- Workspace افتراضي في `H:\AI-Audio\VocalChanger\Projects`.
-- قالب المجلدات.
-- ملف تشغيل محلي `run_vocal_changer.cmd`.
-- اختصار `NAS VocalChanger` على سطح المكتب.
-- ملف إعداد `vocalchanger.config.json`.
+## البناء
 
-## التشغيل المباشر
+كل إصدار جديد يحمل رقماً مستقلاً:
 
-```powershell
-py -3.10 .\app.py
+```text
+V01 → V02 → V03
 ```
 
-## آلية الاستخدام
+GitHub Actions يبني ملف Windows تنفيذي باسم:
 
-1. اكتب اسم المشروع.
-2. حدد Source Vocal.
-3. حدد Reference Voice مصرحاً باستخدامه.
-4. اختر Section وRole وTake وTarget Voice.
-5. اضغط `Create project and copy files`.
-6. استخدم ملف `Input` كمصدر وملف `Reference` كمرجع في Seed-VC.
-7. احفظ النتائج في `Output` ثم انقل المقبول إلى `Approved`.
+```text
+NAS VocalChanger V02.exe
+```
 
-## ملاحظات صوتية
+## الخصوصية والاستخدام
 
-- يفضل Source بصيغة Mono WAV، 44.1 kHz، 24-bit وبدون Reverb أو Delay.
-- لا تحول نسخاً مكررة من التسجيل نفسه؛ استخدم Takes حقيقية مختلفة.
-- استخدم أصواتاً تملكها أو لديك إذن واضح باستخدامها.
+استخدم فقط أصواتاً تملكها أو لديك موافقة واضحة على استخدامها كأصوات مرجعية.
