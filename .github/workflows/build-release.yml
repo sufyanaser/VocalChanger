@@ -1,0 +1,98 @@
+name: Build and Release NAS VocalChanger
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - app.py
+      - VERSION
+      - RELEASE_NOTES.md
+      - build_windows.ps1
+      - .github/workflows/build-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -notmatch '^V\d{2,}$') {
+            throw "Invalid VERSION value: $version"
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Install build tools
+        shell: pwsh
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build Windows executable
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name "NAS VocalChanger $version" `
+            app.py
+
+          $exe = "dist\NAS VocalChanger $version.exe"
+          if (-not (Test-Path $exe)) {
+            throw "Expected executable was not created: $exe"
+          }
+
+          $hash = Get-FileHash -LiteralPath $exe -Algorithm SHA256
+          "$($hash.Hash)  NAS VocalChanger $version.exe" |
+            Set-Content -LiteralPath "dist\SHA256SUMS-$version.txt" -Encoding UTF8
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NAS-VocalChanger-${{ steps.version.outputs.version }}
+          path: |
+            dist/NAS VocalChanger ${{ steps.version.outputs.version }}.exe
+            dist/SHA256SUMS-${{ steps.version.outputs.version }}.txt
+
+      - name: Create tag and GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $exe = "dist\NAS VocalChanger $version.exe"
+          $sha = "dist\SHA256SUMS-$version.txt"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          $tagExists = git ls-remote --tags origin "refs/tags/$version"
+          if (-not $tagExists) {
+            git tag -a $version -m "NAS VocalChanger $version"
+            git push origin $version
+          }
+
+          gh release view $version *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $version $exe $sha --clobber
+          }
+          else {
+            gh release create $version $exe $sha `
+              --title "NAS VocalChanger $version" `
+              --notes-file RELEASE_NOTES.md
+          }
