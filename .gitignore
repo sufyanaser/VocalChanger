@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+run_vocal_changer.cmd
+vocalchanger.config.json
+ProjectTemplate/
+Projects/
+*.log
