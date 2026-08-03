@@ -8,20 +8,20 @@ if ($version -notmatch '^V\d{2,}$') {
     throw "Invalid VERSION value: $version"
 }
 
-$python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+if ($version -in @('V04', 'V05')) {
+    & py -3.10 tools\apply_v04_patch.py
+}
+if ($version -eq 'V05') {
+    & py -3.10 tools\apply_v05_patch.py
+}
 
-if ($python -eq 'py') {
-    & py -3.10 -m pip install --upgrade pip pyinstaller
-    & py -3.10 -m PyInstaller --noconfirm --clean --onefile --windowed `
-        --name "NAS VocalChanger $version" `
-        app.py
-}
-else {
-    & python -m pip install --upgrade pip pyinstaller
-    & python -m PyInstaller --noconfirm --clean --onefile --windowed `
-        --name "NAS VocalChanger $version" `
-        app.py
-}
+& py -3.10 -m py_compile app.py updater.py
+& py -3.10 -m pip install --upgrade pip pyinstaller
+& py -3.10 -m PyInstaller --noconfirm --clean --onefile --windowed `
+    --name "NAS VocalChanger $version" `
+    --icon "VocalChanger.ico" `
+    --add-data "VocalChanger.ico;." `
+    app.py
 
 $exe = Join-Path $root "dist\NAS VocalChanger $version.exe"
 if (-not (Test-Path $exe)) {
