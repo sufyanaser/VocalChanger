@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - app.py
+      - updater.py
+      - VocalChanger.ico
       - VERSION
       - RELEASE_NOTES.md
       - build_windows.ps1
@@ -41,14 +43,17 @@ jobs:
           }
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Apply release source patch
+      - name: Prepare release source
         shell: pwsh
         run: |
           $version = '${{ steps.version.outputs.version }}'
-          if ($version -eq 'V04') {
+          if ($version -in @('V04', 'V05')) {
             python tools/apply_v04_patch.py
           }
-          python -m py_compile app.py
+          if ($version -eq 'V05') {
+            python tools/apply_v05_patch.py
+          }
+          python -m py_compile app.py updater.py
 
       - name: Install build tools
         shell: pwsh
@@ -60,6 +65,8 @@ jobs:
           $version = '${{ steps.version.outputs.version }}'
           python -m PyInstaller --noconfirm --clean --onefile --windowed `
             --name "NAS VocalChanger $version" `
+            --icon "VocalChanger.ico" `
+            --add-data "VocalChanger.ico;." `
             app.py
 
           $exe = "dist\NAS VocalChanger $version.exe"
