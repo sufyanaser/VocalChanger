@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible NAS VocalChanger failure.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach private recordings, reference voices, models, credentials, or tokens.
+  - type: input
+    id: version
+    attributes:
+      label: NAS VocalChanger version
+      placeholder: V05
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows, WSL, and GPU
+      placeholder: Windows 11 24H2; WSL2 Ubuntu 24.04; NVIDIA RTX model
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Affected area
+      options: [Seed-VC, HQ-SVC, Project workflow, File naming, Health checks, Automatic update, Packaging, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized logs
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Confirmation
+      options:
+        - label: I removed private audio, voice models, credentials, tokens, and personal paths.
+          required: true
