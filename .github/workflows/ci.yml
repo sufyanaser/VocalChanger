@@ -1,0 +1,41 @@
+name: NAS VocalChanger CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vocalchanger-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Validate version and prepare generated source
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -notmatch '^V\d{2,}$') { throw "Invalid VERSION value: $version" }
+          if ($version -in @('V04', 'V05')) { python tools/apply_v04_patch.py }
+          if ($version -eq 'V05') {
+            python tools/apply_v05_patch.py
+            python tools/fix_v05_generated_source.py
+          }
+      - name: Compile Python sources
+        shell: pwsh
+        run: |
+          python -m py_compile app.py updater.py
+          Get-ChildItem tools -Filter '*.py' -File | ForEach-Object {
+            python -m py_compile $_.FullName
+          }

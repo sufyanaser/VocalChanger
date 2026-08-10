@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a responsible local voice-workflow improvement.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Consent, privacy, and environment impact
+      description: Explain voice rights, local data, model, GPU, WSL, and update implications.
+    validations:
+      required: true
